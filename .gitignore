@@ -1,0 +1,4 @@
+lca-lc-foundations/
+.env
+.venv
+__pycache__/
