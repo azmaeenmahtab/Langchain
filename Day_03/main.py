@@ -3,7 +3,10 @@ from langchain.chat_models import init_chat_model # type: ignore
 from langchain.messages import HumanMessage, SystemMessage, AIMessage # type: ignore
 from langchain_core.prompts import PromptTemplate, ChatPromptTemplate # type: ignore
 from langchain_core.prompts import MessagesPlaceholder # type: ignore
-from langchain_core.output_parsers import StrOutParse, JsonOutputParser, PydanticOutputParser # type: ignore
+from langchain_core.output_parsers import StrOutputParser, JsonOutputParser, PydanticOutputParser # type: ignore
+from pydantic import BaseModel, Field, ValidationError # type: ignore
+from langchain_core.exceptions import OutputParserException # type: ignore
+from typing import Literal
 
 from dotenv import load_dotenv
 
@@ -20,86 +23,62 @@ model = init_chat_model(
     api_key=api_key
 )
 
-messages = [
-    SystemMessage(content="You are a helpful assistant that translates English to French."),
-    HumanMessage(content="Translate the following English text to French: 'Hello, how are you?'")
-]
 
-# response = model.invoke(messages)
-
-# print(response.content)
-
-
-# for chaining
-# messages.append(response)
-messages.append(HumanMessage(content="Translate the following English text to French: 'What is your name?'"))
-# model.invoke(messages)
-
-
-# PromptTemplate and ChatPromptTemplate can be used to create more complex prompts and manage the conversation flow.
-
-prompt_template = PromptTemplate.from_template(
-    "Explain {topic} to a {level} in {n} sentences."
-)
-
-formatted_prompt = prompt_template.format(
-    topic="quantum computing", 
-    level="beginner", 
-    n=3)
-
-print(formatted_prompt)
-
-# response = model.invoke(formatted_prompt)
-
-# print(response.content)
-
-
-chat_prompt_template = ChatPromptTemplate.from_messages([
-    SystemMessage(content="You are a {role}. Always answer in {language}. Be concise."),
-    HumanMessage(content="Explain {topic} in {n} sentences.")
+explanation_prompt_template = ChatPromptTemplate.from_messages([
+    ("system" , "You are a {role}. Always answer in {language}. Be concise."),
+    ("human" , "Explain {topic} to a {level} in {n} sentences. Give response in JSON format with keys 'topic' and 'explanation'.")
 ])
 
-messages = chat_prompt_template.format_messages(
-    role="helpful assistant", 
-    language="French", 
-    topic="quantum computing", 
-    n=3)
-
-
-model.invoke(messages)
-
-
-#  partial() - pre fills some variables
-english_prompt_template = chat_prompt_template.partial(
-    language= "english",)
-
-english_prompt_template.invoke({"role": "tutor", "topic": "what is docker", "n": 2})
-
-
-prompt = ChatPromptTemplate.from_messages([
-    SystemMessage(
-        content="You are a helpful assistant."
-    ), 
-    MessagesPlaceholder(variable_name="history"),  # inserts a whole list of messages
-    HumanMessage(
-        content="{input}"
-    )
+summarization_prompt_template = ChatPromptTemplate.from_messages([
+     ("system", "You are a {role}. Always answer in {language}. Be concise."),
+     ("human", "Summarize the following text in {n} sentences: {text}. Give response in JSON format with keys 'topic', 'summary' and 'key_points'."),
 ])
 
 
-prompt.invoke(
-    {
-        "history": [
-            HumanMessage(content="What is the capital of France?"),
-            AIMessage(content="The capital of France is Paris."),
-            HumanMessage(content="What is the population of Paris?")
-        ],
-        "input": "What is the currency used in France?"
-    }
+text = (
+     "Quantum computing is a rapidly evolving field that leverages the principles "
+    "of quantum mechanics to perform computations. Unlike classical computers, which "
+    "use bits to represent information as 0s and 1s, quantum computers use qubits, "
+    "which can exist in multiple states simultaneously due to superposition. This "
+    "allows quantum computers to solve complex problems much faster than classical "
+    "computers. It has the potential to revolutionize cryptography, optimization, "
+    "and drug discovery."
 )
 
+try:
+    print("Explanation Response without output parser: \n")
+    response1 = model.invoke(explanation_prompt_template.format_prompt(role="knowledgeable assistant", language="English", topic="quantum computing", level="beginner", n=3).to_messages())
+    print(response1.content)
+
+    response2 = model.invoke(summarization_prompt_template.format_prompt(role="knowledgeable assistant", language="English", text=text, n=3).to_messages())
+    print("\nSummarization Response without output parser: \n")
+    print(response2.content)
+
+except OutputParserException as e:
+    print("OutputParsing Error:", e)
 
 
-# output parsers make the model return the output in a specific format. 
+print("\n\nExplanation Response with output parser: \n")
+
+
+
+
+try:
+    explanation_chain = explanation_prompt_template | model | JsonOutputParser()
+    summarization_chain = summarization_prompt_template | model | JsonOutputParser()
+
+    explanation_response = explanation_chain.invoke({"role": "knowledgeable assistant", "language": "English", "topic": "quantum computing", "level": "beginner", "n": 3})
+
+    summarization_response = summarization_chain.invoke({"role": "knowledgeable assistant", "language": "English", "text": text, "n": 3})
+
+    
+    print("Explanation Response:")
+    print(explanation_response)
+    
+    print("\nSummarization Response:")
+    print(summarization_response)
+except OutputParserException as e:
+    print("OutputParsing Error:", e)   
+
 
 
