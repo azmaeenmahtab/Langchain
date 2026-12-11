@@ -12,7 +12,7 @@ My 7-day hands-on training on building LLM apps with Python, LangChain and Googl
 | [Day 4](./Day_04) | Chains and LCEL | Connected steps with the pipe operator (`prompt \| model \| parser`). Built summarization and translation chains, then a two-step workflow: summarize, then translate. |
 | [Day 5](./Day_05) | Conversational Memory | Learned why LLMs are stateless. Built a chatbot with chat history, separate session IDs and `RunnableWithMessageHistory`. |
 | [Day 6](./Day_06) | Combining Components | Built a small AI assistant using prompts, chains, JSON responses, chat history and error handling (empty input and failed API calls). |
-| [Day 7](./Day_07) | Final Project: Telegram Food Ordering Bot | Built a Telegram bot that understands food orders in normal language. Gemini extracts the order as structured output, and Python handles the menu, cart and total. Each customer has their own cart and chat history. |
+| [Day 7](./TelegramBot) | Final Project: Telegram Food Ordering Bot | Built a Telegram bot that understands food orders in normal language. Gemini extracts the order as structured output, and Python handles the menu, cart and total. Each customer has their own cart and chat history. |
 
 ## Key Concepts
 
@@ -71,7 +71,7 @@ uv run practice.py
 
 Replace `practice.py` with the file you want to run.
 
-## Run the Telegram Food Bot (Day 7)
+## Run the Telegram Food Bot (TelegramBot)
 
 ### 1. Create your bot
 
