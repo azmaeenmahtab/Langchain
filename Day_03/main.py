@@ -61,11 +61,21 @@ except OutputParserException as e:
 print("\n\nExplanation Response with output parser: \n")
 
 
+class ExplanationResponse(BaseModel):
+    topic: str
+    explanation: str
 
+class SummarizationResponse(BaseModel):
+    topic: str
+    summary: str
+    key_points: list[str]
+
+explanation_parser = PydanticOutputParser(pydantic_object=ExplanationResponse)
+summarization_parser = PydanticOutputParser(pydantic_object=SummarizationResponse)
 
 try:
-    explanation_chain = explanation_prompt_template | model | JsonOutputParser()
-    summarization_chain = summarization_prompt_template | model | JsonOutputParser()
+    explanation_chain = explanation_prompt_template | model | explanation_parser()
+    summarization_chain = summarization_prompt_template | model | summarization_parser()
 
     explanation_response = explanation_chain.invoke({"role": "knowledgeable assistant", "language": "English", "topic": "quantum computing", "level": "beginner", "n": 3})
 
@@ -74,11 +84,14 @@ try:
     
     print("Explanation Response:")
     print(explanation_response)
-    
+
     print("\nSummarization Response:")
     print(summarization_response)
 except OutputParserException as e:
     print("OutputParsing Error:", e)   
+
+except Exception as e:
+    print("Error:", e)
 
 
 

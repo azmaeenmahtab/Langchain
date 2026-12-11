@@ -4,9 +4,9 @@ from dotenv import load_dotenv
 import os
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage # type: ignore
 from langchain_core.chat_history import InMemoryChatMessageHistory # type: ignore
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder # type: ignore
+from langchain_core.output_parsers import StrOutputParser  # type: ignore
+from langchain_core.runnables.history import RunnableWithMessageHistory  # type: ignore
 
 
 
